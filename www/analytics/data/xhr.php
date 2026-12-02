@@ -72,6 +72,11 @@ if (!is_array($data)) {
     respond_with_error('Bad request.', 'Missing or malformed "request" JSON payload.');
 }
 $action = filter_input(INPUT_POST, 'action', FILTER_SANITIZE_FULL_SPECIAL_CHARS, ['options' => ['default' => 'get']]);
+// filter_input() returns false for array-valued input, and any other string would
+// be signed and forwarded upstream. Only accept the known Data API actions.
+if (!is_string($action) || !in_array($action, ['get', 'set', 'update', 'delete'], true)) {
+    respond_with_error('Bad request.', 'Invalid "action" parameter.');
+}
 
 # Get the data API URL we are dealing with - so we can limit it to only that domain.
 # This comes from the env_config.php or lrn_config.php
@@ -100,14 +105,20 @@ try {
 $status_code = $response->getStatusCode();
 $body = (string) $response->getBody();
 
-// Only relay the upstream body on a successful (2xx) response. A non-2xx status
-// or an empty body indicates a transport/upstream failure: log the detail
-// server-side and return a generic 502 rather than echoing the upstream error
-// (which would otherwise be relayed verbatim with this proxy's status left at 200).
 if ($status_code >= 200 && $status_code < 300 && strlen($body)) {
+    // Success: relay the Data API body unchanged.
+    echo $body;
+} elseif ($status_code >= 400 && $status_code < 500 && strlen($body) && json_decode($body) !== null) {
+    // Upstream rejected the caller's own request (e.g. a validation error). Keep the
+    // status and the Data API's JSON body so the demo can show it. Only JSON is
+    // relayed, so a gateway HTML error page is never reflected to the client.
+    error_log('[xhr.php] Data API returned HTTP ' . $status_code . '.');
+    http_response_code($status_code);
+    header('Content-Type: application/json');
     echo $body;
 } else {
-    // Log the underlying error detail; return a generic message to the client.
+    // 5xx, transport failure, empty body or a non-JSON 4xx: log the detail
+    // server-side and return a generic 502.
     error_log('[xhr.php] Data API returned an error. HTTP ' . $status_code . ': ' . json_encode($response->getError()));
     http_response_code(502);
     header('Content-Type: application/json');
