@@ -108,17 +108,17 @@ $body = (string) $response->getBody();
 if ($status_code >= 200 && $status_code < 300 && strlen($body)) {
     // Success: relay the Data API body unchanged.
     echo $body;
-} elseif ($status_code >= 400 && $status_code < 500 && strlen($body) && json_decode($body) !== null) {
-    // Upstream rejected the caller's own request (e.g. a validation error). Keep the
-    // status and the Data API's JSON body so the demo can show it. Only JSON is
-    // relayed, so a gateway HTML error page is never reflected to the client.
-    error_log('[xhr.php] Data API returned HTTP ' . $status_code . '.');
+} elseif ($status_code >= 400 && $status_code < 500) {
+    // Upstream rejected the request. Keep the 4xx status so clients and monitoring
+    // can tell a client error from a gateway failure, but never relay the upstream
+    // body: log it server-side and return a generic message.
+    error_log('[xhr.php] Data API returned HTTP ' . $status_code . ': ' . json_encode(substr($body, 0, 500)));
     http_response_code($status_code);
     header('Content-Type: application/json');
-    echo $body;
+    echo json_encode(['error' => 'The request could not be completed.']);
 } else {
-    // 5xx, transport failure, empty body or a non-JSON 4xx: log the detail
-    // server-side and return a generic 502.
+    // 5xx, transport failure or empty body: log the detail server-side and
+    // return a generic 502.
     error_log('[xhr.php] Data API returned an error. HTTP ' . $status_code . ': ' . json_encode($response->getError()));
     http_response_code(502);
     header('Content-Type: application/json');
