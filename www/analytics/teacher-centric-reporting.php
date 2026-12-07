@@ -32,48 +32,6 @@ $request = [
                 ['id' => 'mce_student_2', 'name' => 'Walter White'],
                 ['id' => 'mce_student_3', 'name' => 'Saul Goodman']
             ]
-        ],
-        [
-            "id" => "response-analysis",
-            "type" => "response-analysis-by-item",
-            "session_ids" => [
-                "c8df0f45-2bfd-4d6c-9de1-20200224c001",
-                "c8df0f45-2bfd-4d6c-9de1-20200224c002",
-                "c8df0f45-2bfd-4d6c-9de1-20200224c003",
-                "c8df0f45-2bfd-4d6c-9de1-20200224c004",
-                "c8df0f45-2bfd-4d6c-9de1-20200224c005",
-                "c8df0f45-2bfd-4d6c-9de1-20200224c006",
-                "c8df0f45-2bfd-4d6c-9de1-20200224c007",
-                "c8df0f45-2bfd-4d6c-9de1-20200224c008",
-                "c8df0f45-2bfd-4d6c-9de1-20200224c009",
-                "c8df0f45-2bfd-4d6c-9de1-20200224c010",
-                "c8df0f45-2bfd-4d6c-9de1-20200224c011",
-            ],
-            "users" => [
-                ["id" => "user_20200224a_00001", "name" => "Milhouse Vanhouten"],
-                ["id" => "user_20200224c_00002", "name" => "Bart Simpson"],
-                ["id" => "user_20200224c_00003", "name" => "Sherri Mackleberry"],
-                ["id" => "user_20200224c_00004", "name" => "Nelson Muntz"],
-                ["id" => "user_20200224c_00005", "name" => "Terri Mackleberry"],
-                ["id" => "user_20200224c_00006", "name" => "Lewis Clark"],
-                ["id" => "user_20200224c_00007", "name" => "Adrian Belew"],
-                ["id" => "user_20200224c_00008", "name" => "Martin Prince"],
-                ["id" => "user_20200224c_00009", "name" => "Wendell Borton"],
-                ["id" => "user_20200224c_00010", "name" => "Nina Skalka"],
-                ["id" => "user_20200224c_00011", "name" => "Sophie Jensen"],
-            ],
-            "item_reference_map" => [
-                ["reference" => "20200224_responseAnalysis_i01", "name" => "Item 1"],
-                ["reference" => "20200224_responseAnalysis_i02", "name" => "Item 2"],
-                ["reference" => "20200224_responseAnalysis_i03", "name" => "Item 3"],
-                ["reference" => "20200224_responseAnalysis_i04", "name" => "Item 4"],
-                ["reference" => "20200224_responseAnalysis_i05", "name" => "Item 5"],
-                ["reference" => "20200224_responseAnalysis_i06", "name" => "Item 6"],
-                ["reference" => "20200224_responseAnalysis_i07", "name" => "Item 7"],
-                ["reference" => "20200224_responseAnalysis_i08", "name" => "Item 8"],
-                ["reference" => "20200224_responseAnalysis_i09", "name" => "Item 9"],
-                ["reference" => "20200224_responseAnalysis_i10", "name" => "Item 10"]
-            ]
         ]
     ]
 ];
@@ -117,6 +75,10 @@ $signedRequest = $Init->generate();
     <p>See your class or group's scores, all broken down according to tag. This report allows you to easily identify strengths and weaknesses based on the skills or subject areas associated with the content in the activity.</p>
     <div id="lastscore-tag"></div>
 </div>
+<!-- init the page request before the report partials; a later init breaks the Response Analysis report -->
+<script>
+    var reportsApp = LearnosityReports.init(<?php echo $signedRequest; ?>);
+</script>
 
 <div class="section pad-sml">
     <?php require 'last-score-by-item-by-user/index.php'; ?>
@@ -133,14 +95,12 @@ $signedRequest = $Init->generate();
     <ul>
         <li>Click on an Item header to drill into the detail view and see full responses.</li>
         <li>Within the detail view, click on student names to highlight groupings of students who responded the same way.</li>
+        <li>Click on Show Extra Credit to display an icon for extra credit Items, in the Item header when extra credit in all sessions, or in individual cells when extra credit in only some sessions.</li>
     </ul>
-    <div id="response-analysis"></div>
+    <?php require 'response-analysis-by-item/index.php'; ?>
 </div>
 
 
-<script>
-    var reportsApp = LearnosityReports.init(<?php echo $signedRequest; ?>);
-</script>
 
 <?php
 include_once 'views/modals/initialisation-preview.php';

@@ -77,12 +77,6 @@ $request = [
             ]
         ],
         [
-            'id' => 'session-detail',
-            'type' => 'session-detail-by-item',
-            'user_id' => '$ANONYMIZED_USER_ID',
-            'session_id' => '22e797df-da86-4a1e-ac07-93b268ef349a'
-        ],
-        [
             'id' => 'scoring-group',
             'type' => 'scoring-group-reportlet',
             'session_id' => '78c527b2-4b5f-40a5-bc90-139e3558b30d',
@@ -97,6 +91,7 @@ $Init = new Init('reports', $security, $consumer_secret, $request);
 $signedRequest = $Init->generate();
 
 ?>
+<script src="<?php echo $url_reports; ?>"></script>
 
     <div class="jumbotron section">
         <div class="toolbar">
@@ -167,11 +162,7 @@ $signedRequest = $Init->generate();
 </div>
 
 <div class="section pad-sml">
-    <!-- Container for the reports api to load into -->
-    <h3 id="session-detail-report"><a href="#session-detail-report">Sessions Detail by Item Report</a></h3>
-
-    <p>Drill down into the student answer, score and correct answer for a session.</p>
-    <div id="session-detail"></div>
+    <?php require 'session-detail-by-item/index.php'; ?>
 </div>
 
 <div class="section pad-sml">
@@ -181,7 +172,6 @@ $signedRequest = $Init->generate();
     <div id="scoring-group"></div>
 </div>
 
-<script src="<?php echo $url_reports; ?>"></script>
 <script>
     var reportsApp = LearnosityReports.init(<?php echo $signedRequest; ?>);
 </script>
