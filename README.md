@@ -61,6 +61,13 @@ This package comes with demo security (consumer) credentials. If you have your o
 More API documentation is available at the [Learnosity Developer Documentation](https://help.learnosity.com/hc/en-us/categories/16266193425053)
 
 
+## Running the tests
+
+    make lint test
+
+This checks PHP syntax and runs smoke tests that load every demo page and fail on any PHP warning, notice or deprecation. They need no network access. They run in a `php:8.3-cli` Docker container; use `PHP_VERSION=8.4` to try another version, or `LRN_DEMOS_NO_DOCKER=1` to use your local PHP instead.
+
+
 ## PHP dependency management using Composer
 
 While this demonstration project ships with dependency libraries (such as the

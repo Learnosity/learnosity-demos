@@ -11,18 +11,22 @@ RUN_PHP = $(DOCKER) run --rm -v "$(CURDIR)":/app -w /app $(PHP_IMAGE)
 PHP_IMAGE_DEP = php-image
 endif
 
-.PHONY: php-image lint test test-xhr
+.PHONY: php-image lint test test-xhr test-pages
 
 all: run-php
 
 php-image:
 	$(DOCKER) build --build-arg PHP_VERSION=$(PHP_VERSION) -t $(PHP_IMAGE) docker/php-cli
 
-test: test-xhr
+test: test-xhr test-pages
 
 test-xhr: $(PHP_IMAGE_DEP)
 	# smoke test for the analytics xhr proxy (no network needed)
 	$(RUN_PHP) bash tests/smoke/xhr_smoke_test.sh
+
+test-pages: $(PHP_IMAGE_DEP)
+	# smoke test that every demo page loads without PHP errors or deprecations (no network needed)
+	$(RUN_PHP) bash tests/smoke/pages_smoke_test.sh
 
 lint: $(PHP_IMAGE_DEP)
 	# check for php syntax errors
