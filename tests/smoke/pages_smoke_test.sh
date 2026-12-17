@@ -12,6 +12,7 @@
 # Usage: tests/smoke/pages_smoke_test.sh        (or: make test)
 # Env:   PORT=<port>  port for the temporary server (default 8182)
 #        PHP=<binary> PHP binary to run the server with (default php)
+#        EXTRA_SKIP_PAGES="<page> ..."  more pages to skip, for sites that serve these demos
 
 set -u
 
@@ -48,6 +49,11 @@ SKIP_PAGES=(
     'www/usecases/gallery/report.php'                      # Data API
     'www/usecases/feedback/simple-scoring/feedback_report.php' # Data API
 )
+
+if [ -n "${EXTRA_SKIP_PAGES:-}" ]; then
+    read -r -a extra_skip <<<"$EXTRA_SKIP_PAGES"
+    SKIP_PAGES+=("${extra_skip[@]}")
+fi
 
 # PHP's own error output, as shown in a page or written to the server log
 PAGE_DIAGNOSTIC='(<b>)?(Warning|Notice|Deprecated|Fatal error|Parse error)(</b>)?: .* on line [0-9]+'
